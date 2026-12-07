@@ -7,7 +7,7 @@ import os
 st.set_page_config(page_title="AI Quiz Generator", page_icon="🧠", layout="centered")
 
 st.title("🧠 AI Quiz Generator")
-st.markdown("Generate custom multiple-choice quizzes instantly using **Groq** and **Llama 3**.")
+st.markdown("Generate custom multiple-choice quizzes instantly using **Groq** free-tier models.")
 
 # Sidebar for API Key & Settings
 with st.sidebar:
@@ -15,8 +15,14 @@ with st.sidebar:
     api_key = st.text_input("Enter your Groq API Key", type="password", value=os.getenv("GROQ_API_KEY", ""))
     model_name = st.selectbox(
         "Select Model",
-        ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
-        index=0
+        [
+            "openai/gpt-oss-20b",
+            "openai/gpt-oss-120b",
+            "qwen/qwen3.8-27b",
+            "llama-3.1-8b-instant"
+        ],
+        index=0,
+        help="openai/gpt-oss-20b and openai/gpt-oss-120b are available on Groq's free developer tier."
     )
     st.markdown("---")
     st.markdown("Get a free API key at [console.groq.com](https://console.groq.com)")
@@ -71,7 +77,7 @@ if st.button("Generate Quiz", type="primary", use_container_width=True):
     elif not topic.strip():
         st.warning("Please enter a quiz topic.")
     else:
-        with st.spinner("Generating your quiz..."):
+        with st.spinner(f"Generating your quiz with {model_name}..."):
             try:
                 client = Groq(api_key=api_key)
                 data = generate_quiz(client, topic, num_questions, difficulty, model_name)
